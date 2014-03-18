@@ -100,3 +100,23 @@ public class PostPingHandler : IPostRequestHandler<Ping, string> {
 }
 ```
 These can be used to handle side-effects of commands, for example.
+## Async
+Send/publish include async versions, with corresponding async-based interfaces for requests/responses/notifications:
+```
+public interface IAsyncRequest : IAsyncRequest<Unit> { }
+public interface IAsyncRequest<out TResponse> { }
+public interface IAsyncNotification { }
+```
+The `IMediator` interface includes additional methods for async:
+```
+await mediator.SendAsync(new PingAsync());
+```
+Your handlers can use the async/await keywords as long as the work is awaitable:
+```
+public class PingHandler : IAsyncRequestHandler<Ping, Pong> {
+    public async Task<Pong> Handle(Ping request) {
+        return await DoPong(); // Whatever DoPong does
+    }
+}
+```
+You will also need to register these handlers with your container of your choice, similar to the synchronous handlers shown above. Send, publish, and post-request handlers all support async. It is not possible to share messages or handlers between sync/async methods, as it would be unexpected behavior to wrap a synchronous handler in async if the underlying work did not support it. Async is opt-in from the message all the way down to the handler(s).

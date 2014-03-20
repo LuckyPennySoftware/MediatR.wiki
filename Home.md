@@ -18,6 +18,13 @@ new Container(cfg => cfg.Scan(scanner => {
     scanner.AddAllTypesOf(typeof(INotificationHandler<>));
 });
 ```
+For more examples, check out the [source code](https://github.com/jbogard/MediatR/tree/master/src) for working examples using:
+* Autofac
+* Castle Windsor
+* Ninject
+* StructureMap
+* Unity
+These examples highlight all the features of MediatR including sync/async, request/response, pub/sub and more.
 
 ## Basics
 

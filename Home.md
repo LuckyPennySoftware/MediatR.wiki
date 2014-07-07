@@ -93,21 +93,8 @@ public interface IRequestHandler<in TRequest, out TResponse>
 public interface INotificationHandler<in TNotification> {
     void Handle(TNotification notification);
 }
-public interface IPostRequestHandler<in TRequest, in TResponse> {
-    void Handle(TRequest request, TResponse response);
-}
 ```
 Containers that support generic variance will dispatch accordingly. For example, you can have an `INotificationHandler<INotification>` to handle all notifications.
-## Post-processing of request/response
-In some cases, you might need to have post-processing of a response. You can create a post request handler:
-```
-public class PostPingHandler : IPostRequestHandler<Ping, string> {
-    public void Handle(Ping request, string response) {
-        Debug.WriteLine("Post-processing here.");
-    }
-}
-```
-These can be used to handle side-effects of commands, for example.
 ## Async
 Send/publish include async versions, with corresponding async-based interfaces for requests/responses/notifications:
 ```

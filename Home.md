@@ -22,6 +22,7 @@ For more examples, check out the [source code](https://github.com/jbogard/Mediat
 * Autofac
 * Castle Windsor
 * Ninject
+* Simple Injector
 * StructureMap
 * Unity
 

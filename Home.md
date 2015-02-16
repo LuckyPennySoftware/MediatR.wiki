@@ -1,13 +1,13 @@
-A low-ambition library trying to solve a simple problem - decoupling the in-proc sending of messages from handling messages. Cross-platform, distributed as a portable class library, supporting .NET 4+, Silverlight 5, Windows 8, Windows Phone 8, Xamarin.Android and Xamarin.iOS.
+A low-ambition library trying to solve a simple problem - decoupling the in-proc sending of messages from handling messages. Cross-platform, distributed as a portable class library, supporting .NET 4+, Silverlight 5, Windows 8, Windows Phone 8, Xamarin.Android, Xamarin.iOS, Xamarin.Unified, ASP.NET 5 and ASP.NET Core 5.
 
 ## Setting up
 
 Install via NuGet first:
 `Install-Package MediatR`
 
-MediatR only has one dependency, [Common Service Locator](http://commonservicelocator.codeplex.com/). Any implementation of Common Service Locator is supported with MediatR. You will likely need to install the CSL adaptor for your container of choice.
+MediatR has no dependencies. You will need to configure two factory callbacks, one for building single instances and one for building multiple instances.
 
-You'll need to configure two dependencies: first, the mediator itself. StructureMap example: `cfg.For<IMediator>().Use<Mediator>()`. The other dependency is for the `ServiceLocatorProvider` delegate from CSL. StructureMap example: `cfg.For<ServiceLocatorProvider>().Use(() => ServiceLocator.Current)`
+You'll need to configure three dependencies: first, the mediator itself. StructureMap example: `cfg.For<IMediator>().Use<Mediator>()`. The other two dependencies are factory delegates, `SingleInstanceFactory` and `MultiInstanceFactory`. StructureMap example: `cfg.For<SingleInstanceFactory>().Use<SingleInstanceFactory>(ctx => t => ctx.GetInstance(t));`. These two factory delegates are how MediatR builds instances of the request and notification handlers.
 
 Finally, you'll need to register your handlers in your container of choice. StructureMap example:
 ```csharp
@@ -20,6 +20,7 @@ new Container(cfg => cfg.Scan(scanner => {
 ```
 For more examples, check out the [source code](https://github.com/jbogard/MediatR/tree/master/src) for working examples using:
 * Autofac
+* LightInject
 * Castle Windsor
 * Ninject
 * Simple Injector

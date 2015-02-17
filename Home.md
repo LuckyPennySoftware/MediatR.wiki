@@ -7,7 +7,24 @@ Install via NuGet first:
 
 MediatR has no dependencies. You will need to configure two factory callbacks, one for building single instances and one for building multiple instances.
 
-You'll need to configure three dependencies: first, the mediator itself. StructureMap example: `cfg.For<IMediator>().Use<Mediator>()`. The other two dependencies are factory delegates, `SingleInstanceFactory` and `MultiInstanceFactory`. StructureMap example: `cfg.For<SingleInstanceFactory>().Use<SingleInstanceFactory>(ctx => t => ctx.GetInstance(t));`. These two factory delegates are how MediatR builds instances of the request and notification handlers.
+You'll need to configure three dependencies: first, the mediator itself. StructureMap example: `cfg.For<IMediator>().Use<Mediator>()`. The other two dependencies are factory delegates, `SingleInstanceFactory` and `MultiInstanceFactory`. The Mediator class is defined as:
+
+```csharp
+public class Mediator : IMediator
+{
+    public Mediator(
+        SingleInstanceFactory singleInstanceFactory,
+        MultiInstanceFactory multiInstanceFactory)
+```
+
+The factory delegates are named delegates around a couple of generic factory methods:
+
+```csharp
+public delegate object SingleInstanceFactory(Type serviceType);
+public delegate IEnumerable<object> MultiInstanceFactory(Type serviceType);
+```
+
+StructureMap example: `cfg.For<SingleInstanceFactory>().Use<SingleInstanceFactory>(ctx => t => ctx.GetInstance(t));`. These two factory delegates are how MediatR builds instances of the request and notification handlers.
 
 Finally, you'll need to register your handlers in your container of choice. StructureMap example:
 ```csharp

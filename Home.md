@@ -30,9 +30,25 @@ Finally, you'll need to register your handlers in your container of choice. Stru
 ```csharp
 new Container(cfg => cfg.Scan(scanner => {
     scanner.TheCallingAssembly();
-    scanner.AssemblyContainingType<IMediator>();
     scanner.AddAllTypesOf(typeof(IRequestHandler<,>));
     scanner.AddAllTypesOf(typeof(INotificationHandler<>));
+});
+```
+The full StructureMap example looks like:
+```csharp
+var container = new Container(cfg =>
+{
+    cfg.Scan(scanner =>
+    {
+        scanner.AssemblyContainingType<Ping>(); // Our assembly with requests & handlers
+        scanner.ConnectImplementationsToTypesClosing(typeof(IRequestHandler<,>));
+        scanner.ConnectImplementationsToTypesClosing(typeof(IAsyncRequestHandler<,>));
+        scanner.ConnectImplementationsToTypesClosing(typeof(INotificationHandler<>));
+        scanner.ConnectImplementationsToTypesClosing(typeof(IAsyncNotificationHandler<>));
+    });
+    cfg.For<SingleInstanceFactory>().Use<SingleInstanceFactory>(ctx => t => ctx.GetInstance(t));
+    cfg.For<MultiInstanceFactory>().Use<MultiInstanceFactory>(ctx => t => ctx.GetAllInstances(t));
+    cfg.For<IMediator>().Use<Mediator>();
 });
 ```
 For more examples, check out the [source code](https://github.com/jbogard/MediatR/tree/master/src) for working examples using:

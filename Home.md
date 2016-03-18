@@ -51,7 +51,7 @@ var container = new Container(cfg =>
     cfg.For<IMediator>().Use<Mediator>();
 });
 ```
-For more examples, check out the [source code](https://github.com/jbogard/MediatR/tree/master/src) for working examples using:
+For more examples, check out the [samples](https://github.com/jbogard/MediatR/tree/master/samples) for working examples using:
 * Autofac
 * LightInject
 * Castle Windsor

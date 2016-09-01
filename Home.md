@@ -87,12 +87,18 @@ Finally, send a message through the mediator:
 var response = mediator.Send(new Ping());
 Debug.WriteLine(response); // "Pong"
 ```
-In the rare case your message does not require a response, use the base `RequestHandler` class:
+In the rare case your message does not require a response, use the base `RequestHandler` class, or return the special void type `Unit` (`IRequest` inherits `IRequest<Unit>`):
 ```csharp
 public class OneWay : IRequest { }
-public class OneWayHandler : RequestHandler<OneWay> {
+public class OneWayHandlerWithBaseClass : RequestHandler<OneWay> {
     protected override void HandleCore(OneWay request) {
         // Twiddle thumbs
+    }
+}
+public class OneWayHandlerWithInterface : IRequestHandler<OneWay, Unit> {
+    public Unit Handle(OneWay request) {
+        ...
+        return Unit.Value;
     }
 }
 ```

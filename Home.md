@@ -1,4 +1,4 @@
-A low-ambition library trying to solve a simple problem - decoupling the in-proc sending of messages from handling messages. Cross-platform, distributed as a portable class library, supporting .NET 4.0+, Silverlight 5, UAP, Windows 8, Windows Phone 8, Xamarin.Android, Xamarin.iOS, Xamarin.Unified, ASP.NET 5 and DNX Core.
+A low-ambition library trying to solve a simple problem - decoupling the in-proc sending of messages from handling messages. Cross-platform, supporting .NET 4.5 and netstandard1.1.
 
 ## Setting up
 
@@ -51,6 +51,9 @@ var container = new Container(cfg =>
     cfg.For<IMediator>().Use<Mediator>();
 });
 ```
+
+Declare what ever flavor of handler you need - sync, async or cancellable async. From the `IMediator` side, the interface is async-only, designed for modern hosts.
+
 For more examples, check out the [samples](https://github.com/jbogard/MediatR/tree/master/samples) for working examples using:
 * Autofac
 * LightInject
@@ -84,21 +87,15 @@ public class PingHandler : IRequestHandler<Ping, string> {
 ```
 Finally, send a message through the mediator:
 ```csharp
-var response = mediator.Send(new Ping());
+var response = await mediator.Send(new Ping());
 Debug.WriteLine(response); // "Pong"
 ```
-In the rare case your message does not require a response, use the base `RequestHandler` class, or return the special void type `Unit` (`IRequest` inherits `IRequest<Unit>`):
+In the case your message does not require a response, use the `IRequestHandler<TRequest>` interface:
 ```csharp
 public class OneWay : IRequest { }
-public class OneWayHandlerWithBaseClass : RequestHandler<OneWay> {
-    protected override void HandleCore(OneWay request) {
+public class OneWayHandlerWithBaseClass : IRequestHandler<OneWay> {
+    public void Handle(OneWay request) {
         // Twiddle thumbs
-    }
-}
-public class OneWayHandlerWithInterface : IRequestHandler<OneWay, Unit> {
-    public Unit Handle(OneWay request) {
-        ...
-        return Unit.Value;
     }
 }
 ```
@@ -122,7 +119,7 @@ public class Pong2 : INotificationHandler<Ping> {
 ```
 Finally, publish your message via the mediator:
 ```csharp
-mediator.Publish(new Ping());
+await mediator.Publish(new Ping());
 ```
 ## Polymorphic dispatch
 Handler interfaces are co/contravariant:
@@ -137,16 +134,8 @@ public interface INotificationHandler<in TNotification> {
 ```
 Containers that support generic variance will dispatch accordingly. For example, you can have an `INotificationHandler<INotification>` to handle all notifications.
 ## Async
-Send/publish include async versions, with corresponding async-based interfaces for requests/responses/notifications:
-```csharp
-public interface IAsyncRequest : IAsyncRequest<Unit> { }
-public interface IAsyncRequest<out TResponse> { }
-public interface IAsyncNotification { }
-```
-The `IMediator` interface includes additional methods for async:
-```csharp
-await mediator.SendAsync(new PingAsync());
-```
+Send/publish are async from the `IMediator` side, with corresponding sync and async-based interfaces for requests/responses/notification handlers.
+
 Your handlers can use the async/await keywords as long as the work is awaitable:
 ```csharp
 public class PingHandler : IAsyncRequestHandler<Ping, Pong> {
@@ -155,4 +144,4 @@ public class PingHandler : IAsyncRequestHandler<Ping, Pong> {
     }
 }
 ```
-You will also need to register these handlers with your container of your choice, similar to the synchronous handlers shown above. Send, publish, and post-request handlers all support async. It is not possible to share messages or handlers between sync/async methods, as it would be unexpected behavior to wrap a synchronous handler in async if the underlying work did not support it. Async is opt-in from the message all the way down to the handler(s).
+You will also need to register these handlers with your container of your choice, similar to the synchronous handlers shown above.

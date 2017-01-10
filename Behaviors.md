@@ -13,7 +13,7 @@ public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next) {
         await Logger.InfoAsync($"Handling {typeof(TRequest).Name}");
         var response = await next();
-        await Logger.InfoAsync($"Handling {typeof(TResponse).Name}");
+        await Logger.InfoAsync($"Handled {typeof(TResponse).Name}");
         return response;
     }
 }

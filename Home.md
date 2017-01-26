@@ -51,7 +51,7 @@ var container = new Container(cfg =>
     cfg.For<IMediator>().Use<Mediator>();
 });
 ```
-**Note:** If you're using ASP.NET Core then you can skip the above configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method which will register all the Handlers and Pre/PostProcessor in a given assembly.
+**Note:** If you're using ASP.NET Core then you can skip the above configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all Handlers and Pre/PostProcessors in a given assembly.
 
 Declare whatever flavor of handler you need - sync, async or cancellable async. From the `IMediator` side, the interface is async-only, designed for modern hosts.
 

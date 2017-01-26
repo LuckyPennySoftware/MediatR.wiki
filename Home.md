@@ -52,7 +52,7 @@ var container = new Container(cfg =>
 });
 ```
 
-Declare what ever flavor of handler you need - sync, async or cancellable async. From the `IMediator` side, the interface is async-only, designed for modern hosts.
+Declare whatever flavor of handler you need - sync, async or cancellable async. From the `IMediator` side, the interface is async-only, designed for modern hosts.
 
 For more examples, check out the [samples](https://github.com/jbogard/MediatR/tree/master/samples) for working examples using:
 * Autofac

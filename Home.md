@@ -41,6 +41,7 @@ var container = new Container(cfg =>
     cfg.Scan(scanner =>
     {
         scanner.AssemblyContainingType<Ping>(); // Our assembly with requests & handlers
+        scanner.ConnectImplementationsToTypesClosing(typeof(IRequestHandler<>));
         scanner.ConnectImplementationsToTypesClosing(typeof(IRequestHandler<,>));
         scanner.ConnectImplementationsToTypesClosing(typeof(IAsyncRequestHandler<,>));
         scanner.ConnectImplementationsToTypesClosing(typeof(INotificationHandler<>));

@@ -35,6 +35,11 @@ Just register the behaviors in the order you would like them to be called. Media
 
 ## Built-in behaviors
 
-To ease development, two built-in behaviors exist: request pre- and post-processors. You can find these in the `MediatR.Pipeline` namespace, and will need to be explicitly registered with your container.
+To ease development, two built-in behaviors exist: 
+
+- `RequestPreProcessorBehavior` will execute `IRequestPreProcessor` implementations before any handlers are called
+- `RequestPostProcessorBehavior` will execute `IRequestPostProcessor` implementations after all handlers are called
+
+You can find these in the `MediatR.Pipeline` namespace, and will need to be explicitly registered with your container as open generics.
 
 Additionally, any `IRequestPreProcessor` and `IRequestPostProcessor` will need to be registered with the container.

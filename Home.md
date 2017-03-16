@@ -34,6 +34,10 @@ new Container(cfg => cfg.Scan(scanner => {
     scanner.AddAllTypesOf(typeof(INotificationHandler<>));
 });
 ```
+Declare whatever flavor of handler you need - sync, async or cancellable async. From the `IMediator` side, the interface is async-only, designed for modern hosts.
+
+### StructureMap
+
 The full StructureMap example looks like:
 ```csharp
 var container = new Container(cfg =>
@@ -52,9 +56,50 @@ var container = new Container(cfg =>
     cfg.For<IMediator>().Use<Mediator>();
 });
 ```
-**Note:** If you're using ASP.NET Core then you can skip the above configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all Handlers and Pre/PostProcessors in a given assembly.
 
-Declare whatever flavor of handler you need - sync, async or cancellable async. From the `IMediator` side, the interface is async-only, designed for modern hosts.
+### Autofac
+
+The full Autofac example looks like:
+```csharp
+// enables contravariant Resolve() for interfaces with single contravariant ("in") arg
+builder
+  .RegisterSource(new ContravariantRegistrationSource());
+
+// mediator itself
+builder
+  .RegisterType<Mediator>()
+  .As<IMediator>()
+  .InstancePerLifetimeScope();
+
+// request handlers
+builder
+  .Register<SingleInstanceFactory>(ctx => {
+    var c = ctx.Resolve<IComponentContext>();
+    return t => { object o; return c.TryResolve(t, out o) ? o : null; };
+  })
+  .InstancePerLifetimeScope();
+
+// notification handlers
+builder
+  .Register<MultiInstanceFactory>(ctx => {
+    var c = ctx.Resolve<IComponentContext>();
+    return t => (IEnumerable<object>)c.Resolve(typeof(IEnumerable<>).MakeGenericType(t));
+  })
+  .InstancePerLifetimeScope();
+
+// finally register our custom code (individually, or via assembly scanning)
+// - requests & handlers as transient, i.e. InstancePerDependency()
+// - pre/post-processors as scoped/per-request, i.e. InstancePerLifetimeScope()
+// - behaviors as transient, i.e. InstancePerDependency()
+builder.RegisterAssemblyTypes(typeof(MyType).GetTypeInfo().Assembly).AsImplementedInterfaces(); // via assembly scan
+//builder.RegisterType<MyHandler>().AsImplementedInterfaces().InstancePerDependency();          // or individually
+```
+
+### ASP.NET Core
+
+If you're using ASP.NET Core then you can skip the above configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all Handlers and Pre/PostProcessors in a given assembly.
+
+### Other
 
 For more examples, check out the [samples](https://github.com/jbogard/MediatR/tree/master/samples) for working examples using:
 * Autofac

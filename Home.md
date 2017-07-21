@@ -24,7 +24,7 @@ public delegate object SingleInstanceFactory(Type serviceType);
 public delegate IEnumerable<object> MultiInstanceFactory(Type serviceType);
 ```
 
-StructureMap example: `cfg.For<SingleInstanceFactory>().Use<SingleInstanceFactory>(ctx => t => ctx.GetInstance(t));`. These two factory delegates are how MediatR builds instances of the request and notification handlers.
+StructureMap example: `cfg.For<ISingleInstanceFactory>().Use<SingleInstanceFactory>(ctx => t => ctx.GetInstance(t));`. These two factory delegates are how MediatR builds instances of the request and notification handlers.
 
 Finally, you'll need to register your handlers in your container of choice. StructureMap example:
 ```csharp

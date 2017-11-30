@@ -47,10 +47,7 @@ var container = new Container(cfg =>
         scanner.AssemblyContainingType<Ping>(); // Our assembly with requests & handlers
         scanner.ConnectImplementationsToTypesClosing(typeof(IRequestHandler<>)); // Handlers with no response
         scanner.ConnectImplementationsToTypesClosing(typeof(IRequestHandler<,>)); // Handlers with a response
-        scanner.ConnectImplementationsToTypesClosing(typeof(IAsyncRequestHandler<>)); // Async handlers with no response
-        scanner.ConnectImplementationsToTypesClosing(typeof(IAsyncRequestHandler<,>)); // Async Handlers with a response
         scanner.ConnectImplementationsToTypesClosing(typeof(INotificationHandler<>));
-        scanner.ConnectImplementationsToTypesClosing(typeof(IAsyncNotificationHandler<>));
     });
     cfg.For<SingleInstanceFactory>().Use<SingleInstanceFactory>(ctx => t => ctx.GetInstance(t));
     cfg.For<MultiInstanceFactory>().Use<MultiInstanceFactory>(ctx => t => ctx.GetAllInstances(t));
@@ -106,6 +103,7 @@ For more examples, check out the [samples](https://github.com/jbogard/MediatR/tr
 * Autofac
 * LightInject
 * Castle Windsor
+* DryIoc
 * Ninject
 * Simple Injector
 * StructureMap
@@ -128,8 +126,8 @@ public class Ping : IRequest<string> { }
 Next, create handler:
 ```csharp
 public class PingHandler : IRequestHandler<Ping, string> {
-    public string Handle(Ping request) {
-        return "Pong";
+    public Task<string> Handle(Ping request, CancellationToken cancellationToken) {
+        return Task.FromResult("Pong");
     }
 }
 ```
@@ -142,11 +140,32 @@ In the case your message does not require a response, use the `IRequestHandler<T
 ```csharp
 public class OneWay : IRequest { }
 public class OneWayHandlerWithBaseClass : IRequestHandler<OneWay> {
-    public void Handle(OneWay request) {
+    public Task Handle(OneWay request, CancellationToken cancellationToken) {
         // Twiddle thumbs
     }
 }
 ```
+
+For convenience of handlers that do not need the use of the cancellation token, inherit from the `AsyncRequestHandler` base class:
+
+```c#
+public class AsyncNoCancellation : AsyncRequestHandler<Ping, string> {
+    protected override Task<string> Handle(Ping request) {
+        return Task.FromResult("Pong");
+    }
+}
+```
+
+Or if the request is completely synchronous, inherit from the base `RequestHandler` class:
+
+```c#
+public class AsyncNoCancellation : RequestHandler<Ping, string> {
+    protected override void Handle(Ping request) {
+        return "Pong";
+    }
+}
+```
+
 ### Publishing
 For notifications, first create your notification message:
 ```csharp
@@ -155,13 +174,15 @@ public class Ping : INotification { }
 Next, create zero or more handlers for your notification:
 ```csharp
 public class Pong1 : INotificationHandler<Ping> {
-    public void Handle(Ping notification) {
+    public Task Handle(Ping notification, CancellationToken cancellationToken) {
         Debug.WriteLine("Pong 1");
+        return Task.CompletedTask;
     }
 }
 public class Pong2 : INotificationHandler<Ping> {
-    public void Handle(Ping notification) {
+    public Task Handle(Ping notification, CancellationToken cancellationToken) {
         Debug.WriteLine("Pong 2");
+        return Task.CompletedTask;
     }
 }
 ```
@@ -170,25 +191,25 @@ Finally, publish your message via the mediator:
 await mediator.Publish(new Ping());
 ```
 ## Polymorphic dispatch
-Handler interfaces are co/contravariant:
+Handler interfaces are contravariant:
 ```csharp
-public interface IRequestHandler<in TRequest, out TResponse>
+public interface IRequestHandler<in TRequest, TResponse>
     where TRequest : IRequest<TResponse> {
-    TResponse Handle(TRequest message);
+    Task<TResponse> Handle(TRequest message, CancellationToken cancellationToken);
 }
 public interface INotificationHandler<in TNotification> {
-    void Handle(TNotification notification);
+    Task Handle(TNotification notification, CancellationToken cancellationToken);
 }
 ```
 Containers that support generic variance will dispatch accordingly. For example, you can have an `INotificationHandler<INotification>` to handle all notifications.
 ## Async
-Send/publish are async from the `IMediator` side, with corresponding sync and async-based interfaces for requests/responses/notification handlers.
+Send/publish are async from the `IMediator` side, with corresponding sync and async-based interfaces/base classes for requests/responses/notification handlers.
 
 Your handlers can use the async/await keywords as long as the work is awaitable:
 ```csharp
 public class PingHandler : IAsyncRequestHandler<Ping, Pong> {
-    public async Task<Pong> Handle(Ping request) {
-        return await DoPong(); // Whatever DoPong does
+    public async Task<Pong> Handle(Ping request, CancellationToken cancellationToken) {
+        await DoPong(); // Whatever DoPong does
     }
 }
 ```

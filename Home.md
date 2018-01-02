@@ -207,7 +207,7 @@ Send/publish are async from the `IMediator` side, with corresponding sync and as
 
 Your handlers can use the async/await keywords as long as the work is awaitable:
 ```csharp
-public class PingHandler : IAsyncRequestHandler<Ping, Pong> {
+public class PingHandler : IRequestHandler<Ping, Pong> {
     public async Task<Pong> Handle(Ping request, CancellationToken cancellationToken) {
         await DoPong(); // Whatever DoPong does
     }

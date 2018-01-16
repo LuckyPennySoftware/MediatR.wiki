@@ -160,7 +160,7 @@ Or if the request is completely synchronous, inherit from the base `RequestHandl
 
 ```c#
 public class AsyncNoCancellation : RequestHandler<Ping, string> {
-    protected override void Handle(Ping request) {
+    protected override string Handle(Ping request) {
         return "Pong";
     }
 }

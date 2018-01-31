@@ -22,7 +22,7 @@ public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
 Because the `next` delegate does not accept the `TRequest` as a parameter, you can mutate the incoming request but cannot replace it.
 
 ### NB
-The pipeline behaviors are only compatible with `IRequestHandlers<TRequest,TResponse>` and can't be used with `INotificationHandler<TRequest>`.
+The pipeline behaviors are only compatible with `IRequestHandler<TRequest,TResponse>` and can't be used with `INotificationHandler<TRequest>`.
 
 ## Registering pipeline behaviors
 

@@ -36,6 +36,10 @@ cfg.For(typeof(IPipelineBehavior<,>)).Add(typeof(ConstrainedBehavior<,>));
 
 Just register the behaviors in the order you would like them to be called. MediatR uses the `MultiInstanceFactory` delegate to resolve the `IEnumerable<IPipelineBehavior<TRequest, TResponse>>` for whatever closed types your request and responses are. For void/Task requests, the `TResponse` type will be `Unit`.
 
+### Autofac Limitations
+
+If you add the `ContravariantRegistrationSource` to Autofac to enable polymorphic dispatch, you cannot simultaneously use open generic registrations.  Attempting to do so will result in your pipeline behaviors being called multiple times, once for each type in the inheritance hierarchy of `TRequest`.  See [this issue](/jbogard/MediatR/issues/128) for details and possible workarounds.
+
 ## Built-in behaviors
 
 To ease development, two built-in behaviors exist: 

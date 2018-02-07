@@ -59,9 +59,9 @@ var container = new Container(cfg =>
 
 The full Autofac example looks like:
 ```csharp
-// enables contravariant Resolve() for interfaces with single contravariant ("in") arg
-builder
-  .RegisterSource(new ContravariantRegistrationSource());
+// uncomment to enable polymorphic dispatching of requests, but note that
+// this will conflict with generic pipeline behaviors
+// builder.RegisterSource(new ContravariantRegistrationSource());
 
 // mediator itself
 builder

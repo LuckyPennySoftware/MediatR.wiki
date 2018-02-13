@@ -150,7 +150,7 @@ For convenience of handlers that do not need the use of the cancellation token, 
 
 ```c#
 public class AsyncNoCancellation : AsyncRequestHandler<Ping, string> {
-    protected override Task<string> Handle(Ping request) {
+    protected override Task<string> HandleCore(Ping request) {
         return Task.FromResult("Pong");
     }
 }

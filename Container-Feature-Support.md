@@ -11,5 +11,5 @@ The samples try to exercise a number of common usage patterns across containers.
 | Ordered Behaviors | N | Y | Y | N | Y | Y | Y | Y | Y |
 | Notification Handler | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | Notification Handlers | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| Constrained Notification Handler | N | Y | Y | Y | N | N | Y | N | Y |
+| Constrained Notification Handler | N | Y | Y | Y | N | Y | Y | N | Y |
 | Covariant Notification Handler | N | N | Y | Y | Y | Y | Y | N | Y |

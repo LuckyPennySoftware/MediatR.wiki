@@ -73,7 +73,7 @@ builder
 builder
   .Register<SingleInstanceFactory>(ctx => {
     var c = ctx.Resolve<IComponentContext>();
-    return t => { object o; return c.TryResolve(t, out o) ? o : null; };
+    return t => c.TryResolve(t, out var o) ? o : null;
   })
   .InstancePerLifetimeScope();
 

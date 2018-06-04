@@ -7,7 +7,7 @@ The samples try to exercise a number of common usage patterns across containers.
 | Pipeline Behavior | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | Pre-Processor | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | Post-Processor | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| Constrained Post-Processor | N | Y | Y | Y | Y | N | Y | Y | Y | N | Y |
+| Constrained Post-Processor | N | Y | Y | Y | Y | N | Y | Y | Y | Y | Y |
 | Ordered Behaviors | N | Y | Y | Y | N | Y | Y | Y | Y | Y | Y |
 | Notification Handler | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | Notification Handlers | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |

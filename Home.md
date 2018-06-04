@@ -1,30 +1,28 @@
-A low-ambition library trying to solve a simple problem - decoupling the in-proc sending of messages from handling messages. Cross-platform, supporting .NET 4.5 and netstandard1.1.
+A low-ambition library trying to solve a simple problem - decoupling the in-proc sending of messages from handling messages. Cross-platform, supporting .NET 4.5, `netstandard1.3`, and `netstandard2.0`.
 
 ## Setting up
 
 Install via NuGet first:
 `Install-Package MediatR`
 
-MediatR has no dependencies. You will need to configure two factory callbacks, one for building single instances and one for building multiple instances.
+MediatR has no dependencies. You will need to configure a single factory delegate, used to instantiate all handlers, pipeline behaviors, and pre/post-processors.
 
-You'll need to configure three dependencies: first, the mediator itself. StructureMap example: `cfg.For<IMediator>().Use<Mediator>()`. The other two dependencies are factory delegates, `SingleInstanceFactory` and `MultiInstanceFactory`. The Mediator class is defined as:
+You'll need to configure two dependencies: first, the mediator itself. StructureMap example: `cfg.For<IMediator>().Use<Mediator>()`. The other dependency is the factory delegate, `ServiceFactory`. The Mediator class is defined as:
 
 ```csharp
 public class Mediator : IMediator
 {
     public Mediator(
-        SingleInstanceFactory singleInstanceFactory,
-        MultiInstanceFactory multiInstanceFactory)
+        ServiceFactory serviceFactory)
 ```
 
 The factory delegates are named delegates around a couple of generic factory methods:
 
 ```csharp
-public delegate object SingleInstanceFactory(Type serviceType);
-public delegate IEnumerable<object> MultiInstanceFactory(Type serviceType);
+public delegate object ServiceFactory(Type serviceType);
 ```
 
-StructureMap example: `cfg.For<ISingleInstanceFactory>().Use<SingleInstanceFactory>(ctx => t => ctx.GetInstance(t));`. These two factory delegates are how MediatR builds instances of the request and notification handlers.
+StructureMap example: `cfg.For<ServiceFactory>().Use<ServiceFactory>(ctx => ctx.GetInstance);`. This factory delegate is how MediatR builds instances of the request and notification handlers.
 
 Finally, you'll need to register your handlers in your container of choice. StructureMap example:
 ```csharp
@@ -45,12 +43,10 @@ var container = new Container(cfg =>
     cfg.Scan(scanner =>
     {
         scanner.AssemblyContainingType<Ping>(); // Our assembly with requests & handlers
-        scanner.ConnectImplementationsToTypesClosing(typeof(IRequestHandler<>)); // Handlers with no response
-        scanner.ConnectImplementationsToTypesClosing(typeof(IRequestHandler<,>)); // Handlers with a response
+        scanner.ConnectImplementationsToTypesClosing(typeof(IRequestHandler<,>));
         scanner.ConnectImplementationsToTypesClosing(typeof(INotificationHandler<>));
     });
-    cfg.For<SingleInstanceFactory>().Use<SingleInstanceFactory>(ctx => t => ctx.GetInstance(t));
-    cfg.For<MultiInstanceFactory>().Use<MultiInstanceFactory>(ctx => t => ctx.GetAllInstances(t));
+    cfg.For<ServiceFactory>().Use<ServiceFactory>(ctx => ctx.GetInstance);
     cfg.For<IMediator>().Use<Mediator>();
 });
 ```
@@ -107,6 +103,7 @@ For more examples, check out the [samples](https://github.com/jbogard/MediatR/tr
 * Ninject
 * Simple Injector
 * StructureMap
+* Lamar
 * Unity
 
 These examples highlight all the features of MediatR including sync/async, request/response, pub/sub and more.
@@ -136,22 +133,12 @@ Finally, send a message through the mediator:
 var response = await mediator.Send(new Ping());
 Debug.WriteLine(response); // "Pong"
 ```
-In the case your message does not require a response, use the `IRequestHandler<TRequest>` interface:
+In the case your message does not require a response, use the `AsyncRequestHandler<TRequest>` base class:
 ```csharp
 public class OneWay : IRequest { }
-public class OneWayHandlerWithBaseClass : IRequestHandler<OneWay> {
-    public Task Handle(OneWay request, CancellationToken cancellationToken) {
+public class OneWayHandlerWithBaseClass : AsyncRequestHandler<OneWay> {
+    protected override Task Handle(OneWay request, CancellationToken cancellationToken) {
         // Twiddle thumbs
-    }
-}
-```
-
-For convenience of handlers that do not need the use of the cancellation token, inherit from the `AsyncRequestHandler` base class:
-
-```c#
-public class AsyncNoCancellation : AsyncRequestHandler<Ping, string> {
-    protected override Task<string> HandleCore(Ping request) {
-        return Task.FromResult("Pong");
     }
 }
 ```

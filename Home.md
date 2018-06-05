@@ -153,6 +153,26 @@ public class SyncHandler : RequestHandler<Ping, string> {
 }
 ```
 
+### Request types
+
+There are two flavors of requests in MediatR - ones that return a value, and ones that do not:
+
+ - `IRequest<T>` - the request returns a value
+ - `IRequest` - the request does not return a value
+
+To simplify the execution pipeline, `IRequest` inherits `IRequest<Unit>` where `Unit` represents a terminal/ignored return type.
+
+Each request type has its own handler interface, as well as some helper base classes:
+
+ - `IRequestHandler<T, U>` - implement this and return `Task<U>`
+ - `RequestHandler<T, U>` - inherit this and return `U`
+
+Then for requests without return values:
+
+ - `IRequestHandler<T>` - implement this and you will return `Task<Unit>`.
+ - `AsyncRequestHandler<T>` - inherit this and you will return `Task`.
+ - `RequestHandler<T>` - inherit this and you will return nothing (`void`).
+
 ### Publishing
 For notifications, first create your notification message:
 ```csharp

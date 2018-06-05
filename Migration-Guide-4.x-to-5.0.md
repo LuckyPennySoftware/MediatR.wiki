@@ -36,6 +36,15 @@ If you still want the `Unit.Value` hiding, then you can inherit from the `AsyncR
 protected override Task Handle(...)
 ```
 
+To use Find and Replace, with regular expressions, run:
+
+| Find | Replace |
+| ---- | ------- |
+| `: AsyncRequestHandler<(.*), (.*)>` | `: IRequestHandler<$1, $2>` |
+| `protected override async Task<(.*)> Handle\((.*)\)` | `public async Task<$1> Handle($2, CancellationToken token)` |
+| `protected override Task<(.*)> Handle\((.*)\)` | `public Task<$1> Handle($2, CancellationToken token)` |
+| `protected override async Task Handle\((.*)\)` | `protected override async Task Handle($1, CancellationToken token)` |
+
 ### Why did `IRequestHandler<T>` change?
 
 In 4.x, `IRequestHandler<T>` was its own separate interface. This caused problems with many containers when combining with pipeline behaviors, pre-processors, or post-processors. The pipeline stuff expects `IRequestHandler<T, U>` and the split in the interface caused problems.

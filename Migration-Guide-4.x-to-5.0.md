@@ -41,7 +41,7 @@ To use Find and Replace, with regular expressions, run:
 | Find | Replace |
 | ---- | ------- |
 | `: AsyncRequestHandler<(.*), (.*)>` | `: IRequestHandler<$1, $2>` |
-| `protected override async Task<(.*)> Handle\((.*)\)` | `public async Task<$1> Handle($2, CancellationToken token)` |
+| `protected override async Task<(.*)> HandleCore\((.*)\)` | `public async Task<$1> Handle($2, CancellationToken token)` |
 | `protected override Task<(.*)> Handle\((.*)\)` | `public Task<$1> Handle($2, CancellationToken token)` |
 | `protected override async Task Handle\((.*)\)` | `protected override async Task Handle($1, CancellationToken token)` |
 

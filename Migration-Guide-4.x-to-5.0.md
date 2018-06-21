@@ -44,6 +44,7 @@ To use Find and Replace, with regular expressions, run:
 | `protected override async Task<(.*)> HandleCore\((.*)\)` | `public async Task<$1> Handle($2, CancellationToken token)` |
 | `protected override Task<(.*)> HandleCore\((.*)\)` | `public Task<$1> Handle($2, CancellationToken token)` |
 | `protected override async Task HandleCore\((.*)\)` | `protected override async Task Handle($1, CancellationToken token)` |
+| `protected override (.*) HandleCore\((.*)\)` | `protected override $1 Handle($2)` |
 
 ### Why did `IRequestHandler<T>` change?
 

@@ -65,21 +65,13 @@ builder
   .As<IMediator>()
   .InstancePerLifetimeScope();
 
-// request handlers
-builder
-  .Register<SingleInstanceFactory>(ctx => {
-    var c = ctx.Resolve<IComponentContext>();
-    return t => c.TryResolve(t, out var o) ? o : null;
-  })
-  .InstancePerLifetimeScope();
+// request & notification handlers
+builder.Register<ServiceFactory>(context =>
+{
+    var c = context.Resolve<IComponentContext>();
+    return t => c.Resolve(t);
+});
 
-// notification handlers
-builder
-  .Register<MultiInstanceFactory>(ctx => {
-    var c = ctx.Resolve<IComponentContext>();
-    return t => (IEnumerable<object>)c.Resolve(typeof(IEnumerable<>).MakeGenericType(t));
-  })
-  .InstancePerLifetimeScope();
 
 // finally register our custom code (individually, or via assembly scanning)
 // - requests & handlers as transient, i.e. InstancePerDependency()

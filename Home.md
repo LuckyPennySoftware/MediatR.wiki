@@ -120,7 +120,9 @@ public class PingHandler : IRequestHandler<Ping, string> {
     }
 }
 ```
+
 Finally, send a message through the mediator:
+
 ```csharp
 var response = await mediator.Send(new Ping());
 Debug.WriteLine(response); // "Pong"
@@ -166,11 +168,15 @@ Then for requests without return values:
  - `RequestHandler<T>` - inherit this and you will return nothing (`void`).
 
 ### Publishing
+
 For notifications, first create your notification message:
+
 ```csharp
 public class Ping : INotification { }
 ```
+
 Next, create zero or more handlers for your notification:
+
 ```csharp
 public class Pong1 : INotificationHandler<Ping> {
     public Task Handle(Ping notification, CancellationToken cancellationToken) {
@@ -185,12 +191,25 @@ public class Pong2 : INotificationHandler<Ping> {
     }
 }
 ```
+
 Finally, publish your message via the mediator:
+
 ```csharp
 await mediator.Publish(new Ping());
 ```
+
+## Publish strategies
+
+The default implementation of Publish, loops trough the notification handlers and awaits each one. This makes sure each handler is run after one another, while each call to 'Handle' is run asynchronously.
+
+Depending on your use-case for publishing notifications, you might need a different strategy for handling the notifications. Maybe you want to publish all notifications in parallel, or wrap each notification handler with your own exception handling logic.
+
+A few example implementations can be found in [MediatR.Examples.PublishStrategies](https://github.com/jbogard/MediatR/tree/master/samples/MediatR.Examples.PublishStrategies). This shows four different strategies documented on the [PublishStrategy](https://github.com/jbogard/MediatR/blob/master/samples/MediatR.Examples.PublishStrategies/PublishStrategy.cs) enum.
+
 ## Polymorphic dispatch
+
 Handler interfaces are contravariant:
+
 ```csharp
 public interface IRequestHandler<in TRequest, TResponse>
     where TRequest : IRequest<TResponse> {
@@ -200,7 +219,9 @@ public interface INotificationHandler<in TNotification> {
     Task Handle(TNotification notification, CancellationToken cancellationToken);
 }
 ```
+
 Containers that support generic variance will dispatch accordingly. For example, you can have an `INotificationHandler<INotification>` to handle all notifications.
+
 ## Async
 Send/publish are async from the `IMediator` side, with corresponding sync and async-based interfaces/base classes for requests/responses/notification handlers.
 

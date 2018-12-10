@@ -1,6 +1,6 @@
 The samples try to exercise a number of common usage patterns across containers. All of the containers support basic usage, but some advanced features are only available from certain containers:
 
-| Container / Feature | ASP.NET Core DI | Autofac | DryIoc | DryIocZero | LightInject | Ninject | SimpleInjector | StructureMap | BlueMilk | Unity | Castle Windsor |
+| Container / Feature | ASP.NET Core DI | Autofac | DryIoc | DryIocZero | LightInject | Ninject | SimpleInjector | StructureMap | Lamar | Unity | Castle Windsor |
 | ------------------- | --------------- | ------- | ------ | ------ | ----------- | ------- | -------------- | ------------ | -------- | ----- | -------------- |
 | Request Handler | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Void Handler | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -8,7 +8,7 @@ The samples try to exercise a number of common usage patterns across containers.
 | Pre-Processor | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Post-Processor | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Constrained Post-Processor | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ordered Behaviors | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ordered Behaviors | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Notification Handler | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Notification Handlers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Constrained Notification Handler | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ |

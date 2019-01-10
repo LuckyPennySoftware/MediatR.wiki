@@ -200,7 +200,7 @@ await mediator.Publish(new Ping());
 
 #### Publish strategies
 
-The default implementation of Publish, loops trough the notification handlers and awaits each one. This makes sure each handler is run after one another, while each call to 'Handle' is run asynchronously.
+The default implementation of Publish, loops through the notification handlers and awaits each one. This makes sure each handler is run after one another, while each call to 'Handle' is run asynchronously.
 
 Depending on your use-case for publishing notifications, you might need a different strategy for handling the notifications. Maybe you want to publish all notifications in parallel, or wrap each notification handler with your own exception handling logic.
 

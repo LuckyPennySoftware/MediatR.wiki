@@ -1,1 +1,1 @@
-Silence is golben
+Silence is golden

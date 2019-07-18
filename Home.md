@@ -12,8 +12,8 @@ You'll need to configure two dependencies: first, the mediator itself. Structure
 ```csharp
 public class Mediator : IMediator
 {
-    public Mediator(
-        ServiceFactory serviceFactory)
+    public Mediator(ServiceFactory serviceFactory)
+}
 ```
 
 The factory delegates are named delegates around a couple of generic factory methods:

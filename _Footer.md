@@ -1,2 +1,2 @@
 Silence is golden!
-:^)
+:^))

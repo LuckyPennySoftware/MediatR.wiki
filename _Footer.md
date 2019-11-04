@@ -1,4 +1,4 @@
-Silence is golden!
+Silence is golden!!
 :^))
 
 :^D

@@ -26,9 +26,9 @@ The pipeline behaviors are only compatible with `IRequestHandler<TRequest,TRespo
 
 ## Registering pipeline behaviors
 
-Most containers support registering multiple instances of a type. StructureMap for example will allow you to register open generic (and constrained) implementations:
+Most containers support registering multiple instances of a type. [StructureMap](https://structuremap.github.io/) for example will allow you to register open generic (and constrained) implementations:
 
-```
+```csharp
 cfg.For(typeof(IPipelineBehavior<,>)).Add(typeof(OuterBehavior<,>));
 cfg.For(typeof(IPipelineBehavior<,>)).Add(typeof(InnerBehavior<,>));
 cfg.For(typeof(IPipelineBehavior<,>)).Add(typeof(ConstrainedBehavior<,>));
@@ -36,7 +36,7 @@ cfg.For(typeof(IPipelineBehavior<,>)).Add(typeof(ConstrainedBehavior<,>));
 
 Just register the behaviors in the order you would like them to be called. MediatR uses the `MultiInstanceFactory` delegate to resolve the `IEnumerable<IPipelineBehavior<TRequest, TResponse>>` for whatever closed types your request and responses are. For void/Task requests, the `TResponse` type will be `Unit`.
 
-### Autofac Limitations
+### Autofac limitations
 
 If you add the `ContravariantRegistrationSource` to Autofac to enable polymorphic dispatch, you cannot simultaneously use open generic registrations.  Attempting to do so will result in your pipeline behaviors being called multiple times, once for each type in the inheritance hierarchy of `TRequest`.  See [this issue](/jbogard/MediatR/issues/128) for details and possible workarounds.
 

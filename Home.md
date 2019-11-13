@@ -2,12 +2,12 @@ A low-ambition library trying to solve a simple problem - decoupling the in-proc
 
 ## Setting up
 
-Install via NuGet first:
+Install the package via NuGet first:
 `Install-Package MediatR`
 
 MediatR has no dependencies. You will need to configure a single factory delegate, used to instantiate all handlers, pipeline behaviors, and pre/post-processors.
 
-You'll need to configure two dependencies: first, the mediator itself. StructureMap example: `cfg.For<IMediator>().Use<Mediator>()`. The other dependency is the factory delegate, `ServiceFactory`. The Mediator class is defined as:
+You will need to configure two dependencies: first, the mediator itself. The other dependency is the factory delegate, `ServiceFactory`. The Mediator class is defined as:
 
 ```csharp
 public class Mediator : IMediator
@@ -22,9 +22,22 @@ The factory delegates are named delegates around a couple of generic factory met
 public delegate object ServiceFactory(Type serviceType);
 ```
 
-StructureMap example: `cfg.For<ServiceFactory>().Use<ServiceFactory>(ctx => ctx.GetInstance);`. This factory delegate is how MediatR builds instances of the request and notification handlers.
+Declare whatever flavor of handler you need - sync, async or cancellable async. From the `IMediator` side, the interface is async-only, designed for modern hosts.
 
-Finally, you'll need to register your handlers in your container of choice. StructureMap example:
+Finally, you'll need to register your handlers in your container of choice.
+
+### ASP.NET Core
+
+If you're using ASP.NET Core then you can skip the configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all handlers and pre/post-processors in a given assembly.
+
+### StructureMap
+
+Setup Mediator itself:
+`cfg.For<IMediator>().Use<Mediator>()`. 
+
+Setup the factory delegate:
+`cfg.For<ServiceFactory>().Use<ServiceFactory>(ctx => ctx.GetInstance);`. This factory delegate is how MediatR builds instances of the request and notification handlers.
+
 ```csharp
 new Container(cfg => cfg.Scan(scanner => {
     scanner.TheCallingAssembly();
@@ -32,9 +45,6 @@ new Container(cfg => cfg.Scan(scanner => {
     scanner.AddAllTypesOf(typeof(INotificationHandler<>));
 });
 ```
-Declare whatever flavor of handler you need - sync, async or cancellable async. From the `IMediator` side, the interface is async-only, designed for modern hosts.
-
-### StructureMap
 
 The full StructureMap example looks like:
 ```csharp
@@ -55,15 +65,15 @@ var container = new Container(cfg =>
 
 The full Autofac example looks like:
 ```csharp
-// uncomment to enable polymorphic dispatching of requests, but note that
+// Uncomment to enable polymorphic dispatching of requests, but note that
 // this will conflict with generic pipeline behaviors
 // builder.RegisterSource(new ContravariantRegistrationSource());
 
-// mediator itself
+// Mediator itself
 builder
-  .RegisterType<Mediator>()
-  .As<IMediator>()
-  .InstancePerLifetimeScope();
+    .RegisterType<Mediator>()
+    .As<IMediator>()
+    .InstancePerLifetimeScope();
 
 // request & notification handlers
 builder.Register<ServiceFactory>(context =>
@@ -72,7 +82,6 @@ builder.Register<ServiceFactory>(context =>
     return t => c.Resolve(t);
 });
 
-
 // finally register our custom code (individually, or via assembly scanning)
 // - requests & handlers as transient, i.e. InstancePerDependency()
 // - pre/post-processors as scoped/per-request, i.e. InstancePerLifetimeScope()
@@ -80,10 +89,6 @@ builder.Register<ServiceFactory>(context =>
 builder.RegisterAssemblyTypes(typeof(MyType).GetTypeInfo().Assembly).AsImplementedInterfaces(); // via assembly scan
 //builder.RegisterType<MyHandler>().AsImplementedInterfaces().InstancePerDependency();          // or individually
 ```
-
-### ASP.NET Core
-
-If you're using ASP.NET Core then you can skip the above configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all Handlers and Pre/PostProcessors in a given assembly.
 
 ### Other
 

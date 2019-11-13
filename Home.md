@@ -46,7 +46,7 @@ new Container(cfg => cfg.Scan(scanner => {
 });
 ```
 
-The full StructureMap example looks like:
+The full example looks like:
 ```csharp
 var container = new Container(cfg =>
 {
@@ -63,7 +63,7 @@ var container = new Container(cfg =>
 
 ### Autofac
 
-The full Autofac example looks like:
+The full example looks like:
 ```csharp
 // Uncomment to enable polymorphic dispatching of requests, but note that
 // this will conflict with generic pipeline behaviors
@@ -94,13 +94,13 @@ builder.RegisterAssemblyTypes(typeof(MyType).GetTypeInfo().Assembly).AsImplement
 
 For more examples, check out the [samples](https://github.com/jbogard/MediatR/tree/master/samples) for working examples using:
 * Autofac
-* LightInject
 * Castle Windsor
 * DryIoc
+* Lamar
+* LightInject
 * Ninject
 * Simple Injector
 * StructureMap
-* Lamar
 * Unity
 
 These examples highlight all the features of MediatR including sync/async, request/response, pub/sub and more.
@@ -117,10 +117,12 @@ The request/response interface handles both command and query scenarios. First, 
 ```csharp
 public class Ping : IRequest<string> { }
 ```
-Next, create handler:
+Next, create a handler:
 ```csharp
-public class PingHandler : IRequestHandler<Ping, string> {
-    public Task<string> Handle(Ping request, CancellationToken cancellationToken) {
+public class PingHandler : IRequestHandler<Ping, string>
+{
+    public Task<string> Handle(Ping request, CancellationToken cancellationToken)
+    {
         return Task.FromResult("Pong");
     }
 }
@@ -135,8 +137,10 @@ Debug.WriteLine(response); // "Pong"
 In the case your message does not require a response, use the `AsyncRequestHandler<TRequest>` base class:
 ```csharp
 public class OneWay : IRequest { }
-public class OneWayHandlerWithBaseClass : AsyncRequestHandler<OneWay> {
-    protected override Task Handle(OneWay request, CancellationToken cancellationToken) {
+public class OneWayHandlerWithBaseClass : AsyncRequestHandler<OneWay>
+{
+    protected override Task Handle(OneWay request, CancellationToken cancellationToken)
+    {
         // Twiddle thumbs
     }
 }
@@ -145,8 +149,10 @@ public class OneWayHandlerWithBaseClass : AsyncRequestHandler<OneWay> {
 Or if the request is completely synchronous, inherit from the base `RequestHandler` class:
 
 ```c#
-public class SyncHandler : RequestHandler<Ping, string> {
-    protected override string Handle(Ping request) {
+public class SyncHandler : RequestHandler<Ping, string>
+{
+    protected override string Handle(Ping request)
+    {
         return "Pong";
     }
 }
@@ -183,14 +189,19 @@ public class Ping : INotification { }
 Next, create zero or more handlers for your notification:
 
 ```csharp
-public class Pong1 : INotificationHandler<Ping> {
-    public Task Handle(Ping notification, CancellationToken cancellationToken) {
+public class Pong1 : INotificationHandler<Ping>
+{
+    public Task Handle(Ping notification, CancellationToken cancellationToken)
+    {
         Debug.WriteLine("Pong 1");
         return Task.CompletedTask;
     }
 }
-public class Pong2 : INotificationHandler<Ping> {
-    public Task Handle(Ping notification, CancellationToken cancellationToken) {
+
+public class Pong2 : INotificationHandler<Ping>
+{
+    public Task Handle(Ping notification, CancellationToken cancellationToken)
+    {
         Debug.WriteLine("Pong 2");
         return Task.CompletedTask;
     }
@@ -216,11 +227,13 @@ A few example implementations can be found in [MediatR.Examples.PublishStrategie
 Handler interfaces are contravariant:
 
 ```csharp
-public interface IRequestHandler<in TRequest, TResponse>
-    where TRequest : IRequest<TResponse> {
+public interface IRequestHandler<in TRequest, TResponse> where TRequest : IRequest<TResponse>
+{
     Task<TResponse> Handle(TRequest message, CancellationToken cancellationToken);
 }
-public interface INotificationHandler<in TNotification> {
+
+public interface INotificationHandler<in TNotification>
+{
     Task Handle(TNotification notification, CancellationToken cancellationToken);
 }
 ```
@@ -228,14 +241,16 @@ public interface INotificationHandler<in TNotification> {
 Containers that support generic variance will dispatch accordingly. For example, you can have an `INotificationHandler<INotification>` to handle all notifications.
 
 ## Async
-Send/publish are async from the `IMediator` side, with corresponding sync and async-based interfaces/base classes for requests/responses/notification handlers.
+Send/publish are asynchronous from the `IMediator` side, with corresponding synchronous and asynchronous-based interfaces/base classes for requests/responses/notification handlers.
 
 Your handlers can use the async/await keywords as long as the work is awaitable:
 ```csharp
-public class PingHandler : IRequestHandler<Ping, Pong> {
-    public async Task<Pong> Handle(Ping request, CancellationToken cancellationToken) {
+public class PingHandler : IRequestHandler<Ping, Pong>
+{
+    public async Task<Pong> Handle(Ping request, CancellationToken cancellationToken)
+    {
         await DoPong(); // Whatever DoPong does
     }
 }
 ```
-You will also need to register these handlers with your container of your choice, similar to the synchronous handlers shown above.
+You will also need to register these handlers with the IoC container of your choice, similar to the synchronous handlers shown above.

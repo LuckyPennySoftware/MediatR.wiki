@@ -1,6 +1,6 @@
-A low-ambition library trying to solve a simple problem - decoupling the in-proc sending of messages from handling messages. Cross-platform, supporting .NET Framework 4.6.1 and `netstandard2.0`.
+**MediatR** is a low-ambition library trying to solve a simple problem — decoupling the in-process sending of messages from handling messages. Cross-platform, supporting .NET Framework 4.6.1 and `netstandard2.0`.
 
-## Setting up
+## Setup
 
 Install the package via NuGet first:
 `Install-Package MediatR`

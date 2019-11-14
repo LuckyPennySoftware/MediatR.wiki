@@ -1,4 +1,4 @@
-A low-ambition library trying to solve a simple problem - decoupling the in-proc sending of messages from handling messages. Cross-platform, supporting .NET 4.5, `netstandard1.3`, and `netstandard2.0`.
+A low-ambition library trying to solve a simple problem - decoupling the in-proc sending of messages from handling messages. Cross-platform, supporting .NET Framework 4.6.1 and `netstandard2.0`.
 
 ## Setting up
 
@@ -158,7 +158,7 @@ public class SyncHandler : RequestHandler<Ping, string>
 }
 ```
 
-### Request types
+#### Request types
 
 There are two flavors of requests in MediatR - ones that return a value, and ones that do not:
 
@@ -178,7 +178,7 @@ Then for requests without return values:
  - `AsyncRequestHandler<T>` - inherit this and you will return `Task`.
  - `RequestHandler<T>` - inherit this and you will return nothing (`void`).
 
-### Publishing
+### Notifications
 
 For notifications, first create your notification message:
 

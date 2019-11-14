@@ -9,11 +9,21 @@ Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken, Re
 The `request` parameter is the `request` object passed in through `IMediator.Send`, while the `next` parameter is an async continuation for the next action in the behavior chain. In your behavior, you'll need to await or return the invocation of the `next` delegate. A simple example:
 
 ```csharp
-public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse> {
-    public async Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken, RequestHandlerDelegate<TResponse> next) {
-        await Logger.InfoAsync($"Handling {typeof(TRequest).Name}");
+public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+{
+    private readonly ILogger<LoggingBehavior> _logger;
+
+    public LoggingBehavior(ILogger<LoggingBehavior> logger)
+    {
+        _logger = logger;
+    }
+
+    public async Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken, RequestHandlerDelegate<TResponse> next)
+    {
+        await _logger.LogInformation($"Handling {typeof(TRequest).Name}");
         var response = await next();
-        await Logger.InfoAsync($"Handled {typeof(TResponse).Name}");
+        await _logger.LogInformation($"Handled {typeof(TResponse).Name}");
+
         return response;
     }
 }

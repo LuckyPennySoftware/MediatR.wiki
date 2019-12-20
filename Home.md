@@ -254,3 +254,73 @@ public class PingHandler : IRequestHandler<Ping, Pong>
 }
 ```
 You will also need to register these handlers with the IoC container of your choice, similar to the synchronous handlers shown above.
+
+## Exceptions handling 
+
+### Exception handler pipeline step
+
+Exception handler implemented by using IPipelineBehavior concept. It requires to add the `RequestExceptionProcessorBehavior` to the request execution Pipeline.
+
+#### Handlers types
+
+There are two flavors of exception handlers in the MediatR - ones that specify exact exception, and ones that do not:
+
+ - `IRequestExceptionHandler<in TRequest, TResponse, TException>` - implement to handle exceptions that inherits from `TException` and were thrown from any requests that inherit `TRequest`;
+ - `IRequestExceptionHandler<in TRequest, TResponse>` - implement to handle all exceptions which were thrown from any requests that inherit `TRequest`.
+
+To simplify and generalize the exceptions handling, `IRequestExceptionHandler<in TRequest, TResponse>` inherits `IRequestExceptionHandler<TRequest, TResponse, Exception>`
+
+
+Several abstractions exists in the MediatR to simplify exception handler creation:
+
+ - `AsyncRequestExceptionHandler<TRequest, TResponse>` - inherit this to asynchronously handle any exception which were thrown from any requests that inherits `TRequest`;
+ - `RequestExceptionHandler<TRequest, TResponse, TException>` - inherit this to synchronously handle any exception that inherits `TException` and were thrown from any requests that inherits `TRequest`;
+ - `RequestExceptionHandler<TRequest, TResponse>` - inherit this to synchronously handle any exception which were thrown from any requests that inherits `TRequest`.
+ 
+ 
+ 
+### Exception action pipeline step
+
+Exception action implemented by using IPipelineBehavior concept. It requires to add the `RequestExceptionActionProcessorBehavior` to the request execution Pipeline.
+If place `RequestExceptionActionProcessorBehavior` before `RequestExceptionProcessorBehavior`, actions will be called only for unhandled exceptions.
+
+#### Action types
+
+There are two flavors of exception actions in the MediatR - ones that specify exact exception, and ones that do not:
+
+ - `IRequestExceptionAction<in TRequest, in TException>` - implement to execute action for thrown exceptions that inherits from `TException` and were thrown from any requests that inherit `TRequest`;
+ - `IRequestExceptionAction<in TRequest>` - implement to execute action for any thrown exceptions which were thrown from any requests that inherit `TRequest`.
+
+To generalize the exceptions actions, `IRequestExceptionAction<in TRequest>` inherits `IRequestExceptionAction<TRequest, Exception>`
+
+
+Several abstractions exists in the MediatR to simplify exception action creation:
+
+ - `AsyncRequestExceptionAction<TRequest>` - inherit this to asynchronously execute action for any thrown exceptions which were thrown from any requests that inherit `TRequest`;
+ - `RequestExceptionAction<TRequest, TException>` - inherit this to synchronously execute action for thrown exceptions that inherits from `TException` and were thrown from any requests that inherit `TRequest`;
+ - `RequestExceptionAction<TRequest>` - inherit this to synchronously execute action for any thrown exceptions which were thrown from any requests that inherit `TRequest`.
+ 
+ 
+ 
+### Handlers and actions priority execution
+
+All available handlers/actions will be sorted by applying next rules:
+
+ - The handler/action has a higher priority if it belongs to the current assembly (same assembly with request) and the other is not. If none of the objects belong to the current assembly, they can be considered equal. If both objects belong to the current assembly, they can't be compared only by this criterion - compare by next rule;
+ - The handler/action has a higher priority if it belongs to the current/child request namespace and the other is not. If both objects belong to the current/child request namespace, they can be considered equal. If none of the objects belong to the current/child request namespace, they can't be compared by this criterion - compare by next rule;
+ - The handler/action has a higher priority if it namespace is part of the current location (request namespace) and the other is not. If both objects are part of the current location, the closest has higher priority. If none of the objects are part of the current location, they can be considered equal.
+
+
+
+### Override handler/action
+
+Create a new handler / action that inherits the handler / action that you want to override, and save it in accordance with the priority rules.
+
+
+### Exception handler vs Exception action
+
+ - All actions will be performed for the thrown exception. However, only one handler can handle the thrown exception;
+ - The exception will be re-thrown after all actions are completed. But the exception can be handled by the exception handler, and the result will be returned to the caller;
+ - The actions execution process faster. Because the exception handler works like `try / catch` block with several `catch` and search handlers for all base exceptions separately;
+ - Both support priority sorting;
+ - Both support overriding.

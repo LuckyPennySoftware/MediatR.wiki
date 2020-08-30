@@ -11,18 +11,18 @@ The `request` parameter is the `request` object passed in through `IMediator.Sen
 ```csharp
 public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
 {
-    private readonly ILogger<LoggingBehavior> _logger;
+    private readonly ILogger<LoggingBehavior<TRequest, TResponse>> _logger;
 
-    public LoggingBehavior(ILogger<LoggingBehavior> logger)
+    public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
     {
         _logger = logger;
     }
 
     public async Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken, RequestHandlerDelegate<TResponse> next)
     {
-        await _logger.LogInformation($"Handling {typeof(TRequest).Name}");
+        _logger.LogInformation($"Handling {typeof(TRequest).Name}");
         var response = await next();
-        await _logger.LogInformation($"Handled {typeof(TResponse).Name}");
+        _logger.LogInformation($"Handled {typeof(TResponse).Name}");
 
         return response;
     }

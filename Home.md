@@ -41,10 +41,10 @@ public void ConfigureServices(IServiceCollection services)
 
 ### StructureMap
 
-Setup Mediator itself:
+Set up Mediator itself:
 `cfg.For<IMediator>().Use<Mediator>()`. 
 
-Setup the factory delegate:
+Set up the factory delegate:
 `cfg.For<ServiceFactory>().Use<ServiceFactory>(ctx => ctx.GetInstance);`. This factory delegate is how MediatR builds instances of the request and notification handlers.
 
 ```csharp

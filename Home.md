@@ -109,6 +109,7 @@ For more examples, check out the [samples](https://github.com/jbogard/MediatR/tr
 * LightInject
 * Ninject
 * Simple Injector
+* Stashbox
 * StructureMap
 * Unity
 

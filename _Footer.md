@@ -1,1 +1,1 @@
-👍❤😎🤘😛🦾😎👨🏻‍🎤💖🔥💪
+👍❤😎🤘😛🦾😎👨🏻‍🎤💖🔥💪 Je retire le dernier emoji pour ne pas rendre trop émotif Aurelien.

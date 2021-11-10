@@ -334,3 +334,5 @@ Create a new handler / action that inherits the handler / action that you want t
  - The actions execution process faster. Because the exception handler works like `try / catch` block with several `catch` and search handlers for all base exceptions separately;
  - Both support priority sorting;
  - Both support overriding.
+
+Test

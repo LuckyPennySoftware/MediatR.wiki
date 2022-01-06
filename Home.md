@@ -1,4 +1,4 @@
-**MediatR** is a low-ambition library trying to solve a simple problem — decoupling the in-process sending of messages from handling messages. Cross-platform, supporting .NET Framework 4.6.1 and `netstandard2.0`.
+**MediatR** is a low-ambition library trying to solve a simple problem — decoupling the in-process sending of messages from handling messages. Cross-platform, supporting `netstandard2.1`.
 
 ## Setup
 
@@ -26,9 +26,9 @@ Declare whatever flavor of handler you need - sync, async or cancellable async. 
 
 Finally, you'll need to register your handlers in your container of choice.
 
-### ASP.NET Core
+### ASP.NET Core (or .NET Core in general)
 
-If you're using ASP.NET Core then you can skip the configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all handlers and pre/post-processors in a given assembly.
+If you're using ASP.NET Core or your container the Microsoft DI container, then you can skip the configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all handlers and pre/post-processors in a given assembly.
 
 ```csharp
 public void ConfigureServices(IServiceCollection services)
@@ -187,6 +187,24 @@ Then for requests without return values:
  - `IRequestHandler<T>` - implement this and you will return `Task<Unit>`.
  - `AsyncRequestHandler<T>` - inherit this and you will return `Task`.
  - `RequestHandler<T>` - inherit this and you will return nothing (`void`).
+
+### Streams and AsyncEnumerables
+
+To create a stream from a request, first implement the stream request and its response:
+
+- `IStreamRequest<TResponse>`
+
+Stream request handlers are separate from the normal `IRequestHandler` and require implementing:
+
+- `IStreamRequestHandler<TRequest, TResponse>`
+
+Unlike normal request handlers that return a single `TResponse`, a stream handler returns an `IAsyncEnumerable<TResponse>`:
+
+```csharp
+IAsyncEnumerable<TResponse> Handle(TRequest request, CancellationToken cancellationToken);
+```
+
+To create a stream request handler, create a class that implements `IStreamRequestHandler<TRequest, TResponse>` and implement the above Handle method.
 
 ### Notifications
 

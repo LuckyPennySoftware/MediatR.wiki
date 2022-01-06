@@ -61,6 +61,8 @@ You can find these in the `MediatR.Pipeline` namespace, and will need to be expl
 
 Additionally, any `IRequestPreProcessor` and `IRequestPostProcessor` will need to be registered with the container.
 
-### Stream Pipeline Behaviors
+## Stream Pipeline Behaviors
 
 New with MediatR 10.0 is stream requests to have a request return an `IAsyncEnumerable<TResponse>`. Stream behaviors execute around the entire request, not each individual yielded response.
+
+To create a stream pipeline behavior, implement the `IStreamPipelineBehavior` interface similar to a normal request behavior, returning an `IAsyncEnumerable<TResponse>`.

@@ -28,7 +28,7 @@ Finally, you'll need to register your handlers in your container of choice.
 
 ### ASP.NET Core (or .NET Core in general)
 
-If you're using ASP.NET Core or your container the Microsoft DI container, then you can skip the configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all handlers and pre/post-processors in a given assembly.
+If you're using ASP.NET Core or the Microsoft DI container, then you can skip the configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all handlers and pre/post-processors in a given assembly.
 
 ```csharp
 public void ConfigureServices(IServiceCollection services)

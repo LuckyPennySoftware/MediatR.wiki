@@ -38,6 +38,14 @@ public void ConfigureServices(IServiceCollection services)
   services.AddMediatR(typeof(Startup));
 }
 ```
+To use MediatR in NetCore6, in program.cs class
+```csharp
+   var builder = WebApplication.CreateBuilder(args);
+   builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
+   builder.Services.AddSingleton<WeatherForecastService>();
+
+```
+
 
 ### StructureMap
 

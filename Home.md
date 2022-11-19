@@ -2,7 +2,7 @@
 
 ## Setup
 
-Install the package via NuGet first:
+Install the package via NuGet first: 
 `Install-Package MediatR`
 
 MediatR has no dependencies. You will need to configure a single factory delegate, used to instantiate all handlers, pipeline behaviors, and pre/post-processors.

@@ -1,4 +1,4 @@
-**MediatR** is a low-ambition library trying to solve a simple problem — decoupling the in-process sending of messages from handling messages. Cross-platform, supporting `netstandard2.1`.
+**MediatR** is a low-ambition library trying to solve a simple problem — decoupling the in-process sending of messages from handling messages. Cross-platform, supporting `netstandard2.0`.
 
 ## Setup
 

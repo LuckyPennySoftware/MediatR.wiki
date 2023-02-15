@@ -37,19 +37,18 @@ The pipeline behaviors are only compatible with `IRequestHandler<TRequest,TRespo
 
 ## Registering pipeline behaviors
 
-Most containers support registering multiple instances of a type. [StructureMap](https://structuremap.github.io/) for example will allow you to register open generic (and constrained) implementations:
+MediatR supports registering pipeline behaviors through `AddMediatR` for closed generic behaviors and open generic behaviors:
 
 ```csharp
-cfg.For(typeof(IPipelineBehavior<,>)).Add(typeof(OuterBehavior<,>));
-cfg.For(typeof(IPipelineBehavior<,>)).Add(typeof(InnerBehavior<,>));
-cfg.For(typeof(IPipelineBehavior<,>)).Add(typeof(ConstrainedBehavior<,>));
+services.AddMediatR(cfg => {
+    cfg.AddBehavior<IPipelineBehavior<Ping, Pong>, PingPongBehavior>();
+    cfg.AddOpenBehavior(typeof(OuterBehavior<,>));
+    cfg.AddOpenBehavior(typeof(InnerBehavior<,>));
+    cfg.AddOpenBehavior(typeof(ConstrainedBehavior<,>));
+});
 ```
 
-Just register the behaviors in the order you would like them to be called. MediatR uses the `MultiInstanceFactory` delegate to resolve the `IEnumerable<IPipelineBehavior<TRequest, TResponse>>` for whatever closed types your request and responses are. For void/Task requests, the `TResponse` type will be `Unit`.
-
-### Autofac limitations
-
-If you add the `ContravariantRegistrationSource` to Autofac to enable polymorphic dispatch, you cannot simultaneously use open generic registrations.  Attempting to do so will result in your pipeline behaviors being called multiple times, once for each type in the inheritance hierarchy of `TRequest`.  See [this issue](/jbogard/MediatR/issues/128) for details and possible workarounds.
+Just register the behaviors in the order you would like them to be called. For void handlers, the type of `TResponse` will be `Unit`.
 
 ## Built-in behaviors
 
@@ -58,9 +57,7 @@ To ease development, two built-in behaviors exist:
 - `RequestPreProcessorBehavior` will execute `IRequestPreProcessor` implementations before any handlers are called
 - `RequestPostProcessorBehavior` will execute `IRequestPostProcessor` implementations after all handlers are called
 
-You can find these in the `MediatR.Pipeline` namespace, and will need to be explicitly registered with your container as open generics.
-
-Additionally, any `IRequestPreProcessor` and `IRequestPostProcessor` will need to be registered with the container.
+You can find these in the `MediatR.Pipeline` namespace, and will be registered if `AddMediatR` finds any registered pre/post processors.
 
 ## Stream Pipeline Behaviors
 

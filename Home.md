@@ -5,123 +5,30 @@
 Install the package via NuGet first: 
 `Install-Package MediatR`
 
-MediatR has no dependencies. You will need to configure a single factory delegate, used to instantiate all handlers, pipeline behaviors, and pre/post-processors.
-
-You will need to configure two dependencies: first, the mediator itself. The other dependency is the factory delegate, `ServiceFactory`. The Mediator class is defined as:
+MediatR directly references `Microsoft.Extensions.DependencyInjection.Abstractions` leveraging `IServiceProvider`. Typical usage is to use `IServiceCollection` directly:
 
 ```csharp
-public class Mediator : IMediator
-{
-    public Mediator(ServiceFactory serviceFactory)
-}
-```
-
-The factory delegates are named delegates around a couple of generic factory methods:
-
-```csharp
-public delegate object ServiceFactory(Type serviceType);
-```
-
-Declare whatever flavor of handler you need - sync, async or cancellable async. From the `IMediator` side, the interface is async-only, designed for modern hosts.
-
-Finally, you'll need to register your handlers in your container of choice.
-
-### ASP.NET Core (or .NET Core in general)
-
-If you're using ASP.NET Core or the Microsoft DI container, then you can skip the configuration and use MediatR's [MediatR.Extensions.Microsoft.DependencyInjection](https://www.nuget.org/packages/MediatR.Extensions.Microsoft.DependencyInjection/) package which includes a `IServiceCollection.AddMediatR(Assembly)` extension method, allowing you to register all handlers and pre/post-processors in a given assembly.
-
-```csharp
-public void ConfigureServices(IServiceCollection services)
-{
-  services.AddMvc();
-
-  services.AddMediatR(typeof(Startup));
-}
-```
-To use MediatR in NetCore6, in program.cs class
-```csharp
-   var builder = WebApplication.CreateBuilder(args);
-   builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
-   builder.Services.AddSingleton<WeatherForecastService>();
-
-```
-
-
-### StructureMap
-
-Set up Mediator itself:
-`cfg.For<IMediator>().Use<Mediator>()`. 
-
-Set up the factory delegate:
-`cfg.For<ServiceFactory>().Use<ServiceFactory>(ctx => ctx.GetInstance);`. This factory delegate is how MediatR builds instances of the request and notification handlers.
-
-```csharp
-new Container(cfg => cfg.Scan(scanner => {
-    scanner.TheCallingAssembly();
-    scanner.AddAllTypesOf(typeof(IRequestHandler<,>));
-    scanner.AddAllTypesOf(typeof(INotificationHandler<>));
+services.AddMediatR(cfg => {
+    cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
 });
 ```
 
-The full example looks like:
-```csharp
-var container = new Container(cfg =>
-{
-    cfg.Scan(scanner =>
-    {
-        scanner.AssemblyContainingType<Ping>(); // Our assembly with requests & handlers
-        scanner.ConnectImplementationsToTypesClosing(typeof(IRequestHandler<,>));
-        scanner.ConnectImplementationsToTypesClosing(typeof(INotificationHandler<>));
-    });
-    cfg.For<ServiceFactory>().Use<ServiceFactory>(ctx => ctx.GetInstance);
-    cfg.For<IMediator>().Use<Mediator>();
-});
-```
+This method registers the known MediatR types:
 
-### Autofac
+- `IMediator` as transient
+- `ISender` as transient
+- `IPublisher` as transient
 
-The full example looks like:
-```csharp
-// Uncomment to enable polymorphic dispatching of requests, but note that
-// this will conflict with generic pipeline behaviors
-// builder.RegisterSource(new ContravariantRegistrationSource());
+For each assembly registered, the `AddMediatR` method will scan those assemblies for MediatR types (excluding behaviors):
 
-// Mediator itself
-builder
-    .RegisterType<Mediator>()
-    .As<IMediator>()
-    .InstancePerLifetimeScope();
-
-// request & notification handlers
-builder.Register<ServiceFactory>(context =>
-{
-    var c = context.Resolve<IComponentContext>();
-    return t => c.Resolve(t);
-});
-
-// finally register our custom code (individually, or via assembly scanning)
-// - requests & handlers as transient, i.e. InstancePerDependency()
-// - pre/post-processors as scoped/per-request, i.e. InstancePerLifetimeScope()
-// - behaviors as transient, i.e. InstancePerDependency()
-builder.RegisterAssemblyTypes(typeof(MyType).GetTypeInfo().Assembly).AsImplementedInterfaces(); // via assembly scan
-//builder.RegisterType<MyHandler>().AsImplementedInterfaces().InstancePerDependency();          // or individually
-```
-
-### Other
-
-For more examples, check out the [samples](https://github.com/jbogard/MediatR/tree/master/samples) for working examples using:
-* Autofac
-* Castle Windsor
-* DryIoc
-* Lamar
-* LightInject
-* Ninject
-* Simple Injector
-* Stashbox
-* StructureMap
-* Unity
-
-These examples highlight all the features of MediatR including sync/async, request/response, pub/sub and more.
+- `IRequestHandler<,>` concrete implementations as transient
+- `IRequestHandler<>` concrete implementations as transient
+- `INotificationHandler<>` concrete implementations as transient
+- `IStreamRequestHandler<>` concrete implementations as transient
+- `IRequestPreProcessor<>` concrete implementations as transient
+- `IRequestPostProcessor<,>` concrete implementations as transient
+- `IRequestExceptionHandler<,,>` concrete implementations as transient
+- `IRequestExceptionAction<,>)` concrete implementations as transient
 
 ## Basics
 
@@ -152,26 +59,15 @@ Finally, send a message through the mediator:
 var response = await mediator.Send(new Ping());
 Debug.WriteLine(response); // "Pong"
 ```
-In the case your message does not require a response, use the `AsyncRequestHandler<TRequest>` base class:
+In the case your message does not require a response, implement the non-generic `IRequest` interface and subsequent handler:
 ```csharp
 public class OneWay : IRequest { }
-public class OneWayHandlerWithBaseClass : AsyncRequestHandler<OneWay>
+public class OneWayHandler : IRequestHandler<OneWay>
 {
-    protected override Task Handle(OneWay request, CancellationToken cancellationToken)
+    public Task Handle(OneWay request, CancellationToken cancellationToken)
     {
-        // Twiddle thumbs
-    }
-}
-```
-
-Or if the request is completely synchronous, inherit from the base `RequestHandler` class:
-
-```c#
-public class SyncHandler : RequestHandler<Ping, string>
-{
-    protected override string Handle(Ping request)
-    {
-        return "Pong";
+        // do work
+        return Task.CompletedTask;
     }
 }
 ```
@@ -183,18 +79,13 @@ There are two flavors of requests in MediatR - ones that return a value, and one
  - `IRequest<T>` - the request returns a value
  - `IRequest` - the request does not return a value
 
-To simplify the execution pipeline, `IRequest` inherits `IRequest<Unit>` where `Unit` represents a terminal/ignored return type.
-
-Each request type has its own handler interface, as well as some helper base classes:
+Each request type has its own handler interface:
 
  - `IRequestHandler<T, U>` - implement this and return `Task<U>`
- - `RequestHandler<T, U>` - inherit this and return `U`
 
 Then for requests without return values:
 
- - `IRequestHandler<T>` - implement this and you will return `Task<Unit>`.
- - `AsyncRequestHandler<T>` - inherit this and you will return `Task`.
- - `RequestHandler<T>` - inherit this and you will return nothing (`void`).
+ - `IRequestHandler<T>` - implement this and you will return `Task`.
 
 ### Streams and AsyncEnumerables
 
@@ -250,13 +141,34 @@ Finally, publish your message via the mediator:
 await mediator.Publish(new Ping());
 ```
 
-#### Publish strategies
+#### Custom notification publishers
 
-The default implementation of Publish loops through the notification handlers and awaits each one. This ensures each handler is run after one another.
+MediatR (starting with version 12) supports custom publish strategies:
 
-Depending on your use-case for publishing notifications, you might need a different strategy for handling the notifications. Maybe you want to publish all notifications in parallel, or wrap each notification handler with your own exception handling logic.
+```csharp
+public interface INotificationPublisher
+{
+    Task Publish(IEnumerable<NotificationHandlerExecutor> handlerExecutors, INotification notification,
+        CancellationToken cancellationToken);
+}
+```
 
-A few example implementations can be found in [MediatR.Examples.PublishStrategies](https://github.com/jbogard/MediatR/tree/master/samples/MediatR.Examples.PublishStrategies). This shows four different strategies documented on the [PublishStrategy](https://github.com/jbogard/MediatR/blob/master/samples/MediatR.Examples.PublishStrategies/PublishStrategy.cs) enum.
+Custom publish strategies are injected into the `Mediator` class, and are registered with `AddMediatR`:
+
+```charp
+services.AddMediatR(cfg => {
+    cfg.RegisterServicesFromAssemblyContaining<Program>();
+    cfg.NotificationPublisher = new MyCustomPublisher(); // this will be singleton
+    cfg.NotificationPublisherType = typeof(MyCustomPublisher); // this will be the ServiceLifetime
+});
+```
+
+There are two built-in notification publishers:
+
+- `ForeachAwaitPublisher` - the default, existing implementation
+- `TaskWhenAllPublisher` - awaits `Task.WhenAll` for all notification handler tasks. Does NOT use `Task.Run`
+
+Custom notification publishers can also use the handler instance to do custom logic like ordering, skipping handlers, etc. The handler instance is on the `NotificationHandlerExecutor` class, as well as the delegate to call the handler instance itself.
 
 ## Polymorphic dispatch
 
@@ -295,7 +207,7 @@ You will also need to register these handlers with the IoC container of your cho
 
 ### Exception handler pipeline step
 
-Exception handler implemented by using IPipelineBehavior concept. It requires to add the `RequestExceptionProcessorBehavior` to the request execution Pipeline.
+Exception handler implemented by using IPipelineBehavior concept. It requires to add the `RequestExceptionProcessorBehavior` to the request execution Pipeline. This behavior is not registered unless `AddMediatR` finds request exception behaviors.
 
 #### Handlers types
 

@@ -107,6 +107,8 @@ public interface IMediator {
 
 **If you also have open generic behaviors, processors, etc. you MUST correct the generic constraints as described below.**
 
+For void requests, the `TRequest` type will still be `Unit`. There are not separate pipelines/processors for void requests, instead MediatR wraps your handler with the `Unit` type return value.
+
 ### Rolling back generic constraints
 
 The generic constraints added by 10.0 were a bit too strict for some situations and didn't add much value, so those are rolled back:

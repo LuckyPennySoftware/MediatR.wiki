@@ -50,6 +50,10 @@ services.AddMediatR(cfg => {
 
 Just register the behaviors in the order you would like them to be called. For void handlers, the type of `TResponse` will be `Unit`.
 
+## Void Requests
+
+For void requests, the `TRequest` type will still be Unit. There are not separate pipelines/processors for void requests, instead MediatR wraps your handler with the Unit type return value. Your behavior will still need to return the value of executing the delegate, even if your handler is `void`.
+
 ## Built-in behaviors
 
 To ease development, two built-in behaviors exist: 

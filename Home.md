@@ -76,16 +76,16 @@ public class OneWayHandler : IRequestHandler<OneWay>
 
 There are two flavors of requests in MediatR - ones that return a value, and ones that do not:
 
- - `IRequest<T>` - the request returns a value
+ - `IRequest<TResponse>` - the request returns a value
  - `IRequest` - the request does not return a value
 
 Each request type has its own handler interface:
 
- - `IRequestHandler<T, U>` - implement this and return `Task<U>`
+ - `IRequestHandler<TRequest, TResponse>` - implement this and return `Task<TResponse>`
 
 Then for requests without return values:
 
- - `IRequestHandler<T>` - implement this and you will return `Task`.
+ - `IRequestHandler<TRequest>` - implement this and you will return `Task`.
 
 ### Streams and AsyncEnumerables
 

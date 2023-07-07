@@ -25,10 +25,10 @@ For each assembly registered, the `AddMediatR` method will scan those assemblies
 - `IRequestHandler<>` concrete implementations as transient
 - `INotificationHandler<>` concrete implementations as transient
 - `IStreamRequestHandler<>` concrete implementations as transient
-- `IRequestPreProcessor<>` concrete implementations as transient
-- `IRequestPostProcessor<,>` concrete implementations as transient
 - `IRequestExceptionHandler<,,>` concrete implementations as transient
 - `IRequestExceptionAction<,>)` concrete implementations as transient
+
+Behaviors and pre/post processors must be registered explicitly through the `AddXyz` methods.
 
 ## Basics
 
@@ -208,47 +208,11 @@ You will also need to register these handlers with the IoC container of your cho
 ### Exception handler pipeline step
 
 Exception handler implemented by using IPipelineBehavior concept. It requires to add the `RequestExceptionProcessorBehavior` to the request execution Pipeline. This behavior is not registered unless `AddMediatR` finds request exception behaviors.
-
-#### Handlers types
-
-There are two flavors of exception handlers in the MediatR - ones that specify exact exception, and ones that do not:
-
- - `IRequestExceptionHandler<in TRequest, TResponse, TException>` - implement to handle exceptions that inherits from `TException` and were thrown from any requests that inherit `TRequest`;
- - `IRequestExceptionHandler<in TRequest, TResponse>` - implement to handle all exceptions which were thrown from any requests that inherit `TRequest`.
-
-To simplify and generalize the exceptions handling, `IRequestExceptionHandler<in TRequest, TResponse>` inherits `IRequestExceptionHandler<TRequest, TResponse, Exception>`
-
-
-Several abstractions exists in the MediatR to simplify exception handler creation:
-
- - `AsyncRequestExceptionHandler<TRequest, TResponse>` - inherit this to asynchronously handle any exception which were thrown from any requests that inherits `TRequest`;
- - `RequestExceptionHandler<TRequest, TResponse, TException>` - inherit this to synchronously handle any exception that inherits `TException` and were thrown from any requests that inherits `TRequest`;
- - `RequestExceptionHandler<TRequest, TResponse>` - inherit this to synchronously handle any exception which were thrown from any requests that inherits `TRequest`.
- 
- 
  
 ### Exception action pipeline step
 
 Exception action implemented by using IPipelineBehavior concept. It requires to add the `RequestExceptionActionProcessorBehavior` to the request execution Pipeline.
-If place `RequestExceptionActionProcessorBehavior` before `RequestExceptionProcessorBehavior`, actions will be called only for unhandled exceptions.
-
-#### Action types
-
-There are two flavors of exception actions in the MediatR - ones that specify exact exception, and ones that do not:
-
- - `IRequestExceptionAction<in TRequest, in TException>` - implement to execute action for thrown exceptions that inherits from `TException` and were thrown from any requests that inherit `TRequest`;
- - `IRequestExceptionAction<in TRequest>` - implement to execute action for any thrown exceptions which were thrown from any requests that inherit `TRequest`.
-
-To generalize the exceptions actions, `IRequestExceptionAction<in TRequest>` inherits `IRequestExceptionAction<TRequest, Exception>`
-
-
-Several abstractions exists in the MediatR to simplify exception action creation:
-
- - `AsyncRequestExceptionAction<TRequest>` - inherit this to asynchronously execute action for any thrown exceptions which were thrown from any requests that inherit `TRequest`;
- - `RequestExceptionAction<TRequest, TException>` - inherit this to synchronously execute action for thrown exceptions that inherits from `TException` and were thrown from any requests that inherit `TRequest`;
- - `RequestExceptionAction<TRequest>` - inherit this to synchronously execute action for any thrown exceptions which were thrown from any requests that inherit `TRequest`.
- 
- 
+If place `RequestExceptionActionProcessorBehavior` before `RequestExceptionProcessorBehavior`, actions will be called only for unhandled exceptions. 
  
 ### Handlers and actions priority execution
 

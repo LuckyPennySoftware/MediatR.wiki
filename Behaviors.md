@@ -61,7 +61,7 @@ To ease development, two built-in behaviors exist:
 - `RequestPreProcessorBehavior` will execute `IRequestPreProcessor` implementations before any handlers are called
 - `RequestPostProcessorBehavior` will execute `IRequestPostProcessor` implementations after all handlers are called
 
-You can find these in the `MediatR.Pipeline` namespace, and will be registered if `AddMediatR` finds any registered pre/post processors.
+You can find these in the `MediatR.Pipeline` namespace, and will be registered if in `AddMediatR` you register any pre/post processors.
 
 ## Stream Pipeline Behaviors
 

@@ -228,6 +228,7 @@ Containers that support generic variance will dispatch accordingly. For example,
 Send/publish are asynchronous from the `IMediator` side, with corresponding synchronous and asynchronous-based interfaces/base classes for requests/responses/notification handlers.
 
 Your handlers can use the async/await keywords as long as the work is awaitable:
+
 ```csharp
 public class PingHandler : IRequestHandler<Ping, Pong>
 {
@@ -237,17 +238,18 @@ public class PingHandler : IRequestHandler<Ping, Pong>
     }
 }
 ```
+
 You will also need to register these handlers with the IoC container of your choice, similar to the synchronous handlers shown above.
 
 ## Exceptions handling 
 
 ### Exception handler pipeline step
 
-Exception handler implemented by using IPipelineBehavior concept. It requires to add the `RequestExceptionProcessorBehavior` to the request execution Pipeline. This behavior is not registered unless `AddMediatR` finds request exception behaviors.
+Exception handler implemented by using `IPipelineBehavior` concept. It requires to add the `RequestExceptionProcessorBehavior` to the request execution Pipeline. This behavior is not registered unless `AddMediatR` finds request exception behaviors.
  
 ### Exception action pipeline step
 
-Exception action implemented by using IPipelineBehavior concept. It requires to add the `RequestExceptionActionProcessorBehavior` to the request execution Pipeline.
+Exception action implemented by using `IPipelineBehavior` concept. It requires to add the `RequestExceptionActionProcessorBehavior` to the request execution Pipeline.
 If place `RequestExceptionActionProcessorBehavior` before `RequestExceptionProcessorBehavior`, actions will be called only for unhandled exceptions. 
  
 ### Handlers and actions priority execution

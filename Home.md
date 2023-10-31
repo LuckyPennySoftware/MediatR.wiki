@@ -246,11 +246,39 @@ You will also need to register these handlers with the IoC container of your cho
 ### Exception handler pipeline step
 
 Exception handler implemented by using `IPipelineBehavior` concept. It requires to add the `RequestExceptionProcessorBehavior` to the request execution Pipeline. This behavior is not registered unless `AddMediatR` finds request exception behaviors.
+
+```cs
+namespace MediatR.Pipeline;
+
+/// <summary>
+/// Behavior for executing all <see cref="IRequestExceptionHandler{TRequest,TResponse,TException}"/> instances
+///     after an exception is thrown by the following pipeline steps
+/// </summary>
+/// <typeparam name="TRequest">Request type</typeparam>
+/// <typeparam name="TResponse">Response type</typeparam>
+public class RequestExceptionProcessorBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : notnull
+{
+```
  
 ### Exception action pipeline step
 
 Exception action implemented by using `IPipelineBehavior` concept. It requires to add the `RequestExceptionActionProcessorBehavior` to the request execution Pipeline.
 If place `RequestExceptionActionProcessorBehavior` before `RequestExceptionProcessorBehavior`, actions will be called only for unhandled exceptions. 
+
+```cs
+namespace MediatR.Pipeline;
+
+/// <summary>
+/// Behavior for executing all <see cref="IRequestExceptionAction{TRequest,TException}"/> instances
+///     after an exception is thrown by the following pipeline steps
+/// </summary>
+/// <typeparam name="TRequest">Request type</typeparam>
+/// <typeparam name="TResponse">Response type</typeparam>
+public class RequestExceptionActionProcessorBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : notnull
+{
+```
  
 ### Handlers and actions priority execution
 

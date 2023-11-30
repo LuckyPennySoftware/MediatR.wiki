@@ -1,1 +1,0 @@
-Yo why am I allowed to edit this footer?

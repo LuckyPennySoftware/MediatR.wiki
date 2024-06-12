@@ -206,6 +206,41 @@ There are two built-in notification publishers:
 
 Custom notification publishers can also use the handler instance to do custom logic like ordering, skipping handlers, etc. The handler instance is on the `NotificationHandlerExecutor` class, as well as the delegate to call the handler instance itself.
 
+## Generic Requests and Handlers
+
+Requests can be made generic such that work done to or for specific type arguments can be written once towards an abstraction.
+
+```csharp
+public interface IPong 
+{
+    string Message? { get; }
+}
+
+public class Pong : IPong
+{
+    string Message? { get; set; }
+}
+
+//generic request definition
+public class GenericPing<T> : IRequest<T>
+    where T : class, IPong
+{
+    public T? Pong { get; set; }
+}
+
+//generic request handler
+public class GenericPingHandler<T> : IRequestHandler<GenericPing<T>, T>
+    where T : class, IPong
+{
+    public Task<T> Handle(GenericPing<T> request, CancellationToken cancellationToken) => Task.FromResult(request.Pong!);
+}
+
+//usage
+var pong = _mediator.Send(new GenericPing<Pong>{ Pong = new() { Message = "Ping Pong" } });
+Console.WriteLine(pong.Message); //would output "Ping Pong"
+
+```
+
 ## Polymorphic dispatch
 
 Handler interfaces are contravariant:

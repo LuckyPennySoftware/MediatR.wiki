@@ -213,12 +213,12 @@ Requests can be made generic such that work done to or for specific type argumen
 ```csharp
 public interface IPong 
 {
-    string Message? { get; }
+    string? Message { get; }
 }
 
 public class Pong : IPong
 {
-    string Message? { get; set; }
+    public string? Message { get; set; }
 }
 
 //generic request definition
@@ -236,7 +236,7 @@ public class GenericPingHandler<T> : IRequestHandler<GenericPing<T>, T>
 }
 
 //usage
-var pong = _mediator.Send(new GenericPing<Pong>{ Pong = new() { Message = "Ping Pong" } });
+var pong = await _mediator.Send(new GenericPing<Pong>{ Pong = new() { Message = "Ping Pong" } });
 Console.WriteLine(pong.Message); //would output "Ping Pong"
 
 ```

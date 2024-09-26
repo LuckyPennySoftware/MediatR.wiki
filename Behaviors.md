@@ -47,14 +47,6 @@ services.AddMediatR(cfg => {
     cfg.AddOpenBehavior(typeof(ConstrainedBehavior<,>));
 });
 ```
-or
-
-```csharp
-services.AddMediatR(cfg => {
-    cfg.AddBehavior<IPipelineBehavior<Ping, Pong>, PingPongBehavior>();
-    cfg.AddOpenBehaviors([typeof(OuterBehavior<,>), typeof(InnerBehavior<,>), typeof(ConstrainedBehavior<,>)]);
-});
-```
 
 Just register the behaviors in the order you would like them to be called. For void handlers, the type of `TResponse` will be `Unit`.
 

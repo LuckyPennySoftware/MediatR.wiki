@@ -9,6 +9,7 @@ MediatR directly references `Microsoft.Extensions.DependencyInjection.Abstractio
 
 ```csharp
 services.AddMediatR(cfg => {
+    cfg.LicenseKey = "<License Key here>";
     cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
 });
 ```

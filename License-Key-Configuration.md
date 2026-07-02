@@ -44,7 +44,7 @@ builder.Logging.AddFilter("LuckyPennySoftware.MediatR.License", LogLevel.None);
 
 This will depend on your logging setup. A missing/invalid license key does not affect runtime behavior in any way.
 
-#### Auto-discovery via environment variables
+### Auto-discovery via environment variables
 
 If no license key is set in code, MediatR looks for one in environment variables. This is convenient for containerized and cloud environments, and for enterprises that share a single key across many services without code changes:
 

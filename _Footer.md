@@ -1,1 +1,1 @@
-hahahah
+Russia is a terrorist state

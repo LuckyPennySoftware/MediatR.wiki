@@ -1,1 +1,1 @@
-Russia is a terrorist state
+tangina mo richard borja

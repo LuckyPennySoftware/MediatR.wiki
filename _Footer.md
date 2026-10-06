@@ -1,1 +1,1 @@
-tangina mo richard borja
+tangina mo richard borjak

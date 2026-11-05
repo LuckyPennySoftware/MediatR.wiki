@@ -1,1 +1,0 @@
-tangina mo richard borjak
